@@ -1,0 +1,548 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Interior VR Room</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+body{margin:0;font-family:Arial}
+#panel{
+position:fixed;z-index:9;top:8px;left:8px;
+width:min(320px,calc(100vw - 16px));
+max-height:95vh;overflow:auto;
+background:#192a33ee;color:white;
+padding:12px;border-radius:12px;
+box-sizing:border-box
+}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:11px;color:#c9d5d8;
+margin:12px 0 5px;text-transform:uppercase;
+letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+button{
+border:0;border-radius:6px;padding:9px 5px;
+background:#eee7dc;color:#26333a;
+font-weight:bold;font-size:11px;cursor:pointer
+}
+.wide{grid-column:1/-1}
+#status{font-size:11px;display:block;margin-top:8px;line-height:1.4}
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+<h2>INTERACTIVE ROOM DESIGN</h2>
+
+<h3>Furniture options</h3>
+<div class="grid">
+<button onclick="chairStyle('arm')">Armchair</button>
+<button onclick="chairStyle('lounge')">Lounge chair</button>
+<button onclick="chairColor('#8B3038')">Burgundy</button>
+<button onclick="chairColor('#344F68')">Navy blue</button>
+<button onclick="chairColor('#B7A58B')">Beige</button>
+<button onclick="chairColor('#596B55')">Olive</button>
+<button onclick="chairMove(-1.2)">Layout A</button>
+<button onclick="chairMove(1.2)">Layout B</button>
+</div>
+
+<h3>Wall colours</h3>
+<div class="grid">
+<button onclick="walls('#E8E0D4')">Warm white</button>
+<button onclick="walls('#B8A99A')">Greige</button>
+<button onclick="walls('#A9B7AD')">Sage</button>
+<button onclick="walls('#985F54')">Terracotta</button>
+</div>
+
+<h3>Floor finishes</h3>
+<div class="grid">
+<button onclick="floor('#B99570')">Natural oak</button>
+<button onclick="floor('#A89A86')">Stone</button>
+<button onclick="floor('#66594D')">Dark wood</button>
+<button onclick="floor('#D1C6B5')">Light tile</button>
+</div>
+
+<h3>Room options</h3>
+<div class="grid">
+<button onclick="showHide('rug')">Rug on/off</button>
+<button onclick="showHide('plant')">Plant on/off</button>
+<button onclick="showHide('table')">Table on/off</button>
+<button onclick="showHide('window')">Window on/off</button>
+<button onclick="lighting('day')">Daylight</button>
+<button onclick="lighting('warm')">Warm light</button>
+</div>
+
+<h3>VR controls</h3>
+<div class="grid">
+<button id="enter">Enter VR</button>
+<button id="exit" hidden>Exit VR</button>
+<button id="recenter" class="wide" hidden>Recenter</button>
+<button class="wide" onclick="resetAll()">Reset all design</button>
+</div>
+
+<span id="status">
+Desktop: mouse to look, WASD to move.
+Mobile: open this HTTPS page and press Enter VR.
+</span>
+</div>
+
+<a-scene vr-mode-ui="enabled:false"
+background="color:#DCE5E8"
+renderer="colorManagement:true">
+
+<a-entity light="type:ambient;intensity:0.72;color:#FFFFFF"></a-entity>
+
+<a-entity id="keyLight"
+light="type:directional;intensity:1.1;color:#FFF1D9"
+position="-2 4 2"></a-entity>
+
+<a-entity light="type:point;intensity:0.45;
+distance:9;color:#FFE0B2"
+position="1.5 2.4 -3"></a-entity>
+
+<!-- ROOM SHELL -->
+
+<a-box id="floor"
+position="0 -.08 -2"
+width="6" height=".16" depth="6"
+color="#B99570"
+material="roughness:.9"></a-box>
+
+<a-box id="back"
+position="0 1.5 -5"
+width="6" height="3" depth=".12"
+color="#E8E0D4"
+material="roughness:.92"></a-box>
+
+<a-box id="left"
+position="-3 1.5 -2"
+width=".12" height="3" depth="6"
+color="#E8E0D4"></a-box>
+
+<a-box id="right"
+position="3 1.5 -2"
+width=".12" height="3" depth="6"
+color="#E8E0D4"></a-box>
+
+<a-box position="0 3.05 -2"
+width="6" height=".1" depth="6"
+color="#F5F2EC"></a-box>
+
+<!-- WALL ART -->
+
+<a-box position="0 1.55 -4.91"
+width="2.1" height="1.25" depth=".03"
+color="#765D4A"></a-box>
+
+<a-box position="0 1.55 -4.88"
+width="1.96" height="1.11" depth=".03"
+color="#C7B69F"></a-box>
+
+<!-- WINDOW -->
+
+<a-entity id="window"
+position="2.91 1.7 -2.2"
+rotation="0 90 0">
+
+<a-box width="1.8" height="1.35"
+depth=".07" color="#6D6258"></a-box>
+
+<a-box width="1.65" height="1.2"
+depth=".08" color="#AFC8D2"
+material="opacity:.65;transparent:true"></a-box>
+
+<a-box width=".04" height="1.2"
+depth=".1" color="#F5F0E8"></a-box>
+
+<a-box width="1.65" height=".04"
+depth=".1" color="#F5F0E8"></a-box>
+
+</a-entity>
+
+<!-- RUG -->
+
+<a-box id="rug"
+position="0 .015 -2.8"
+width="3.5" height=".025" depth="2.2"
+color="#8C7770"
+material="roughness:1"></a-box>
+
+<a-box position="0 .03 -2.8"
+width="3.3" height=".012" depth="2"
+color="#C9B8A3"></a-box>
+
+<!-- CHAIR -->
+
+<a-entity id="chair" position="0 0 -2.4">
+
+<a-entity id="arm">
+
+<a-box class="upholstery"
+position="0 .52 0"
+width="1.05" height=".18" depth=".95"
+color="#8B3038"
+material="roughness:.85"></a-box>
+
+<a-box class="upholstery"
+position="0 1.12 -.39"
+width="1.05" height="1.05" depth=".17"
+color="#8B3038"
+material="roughness:.85"></a-box>
+
+<a-box class="upholstery"
+position="-.56 .78 0"
+width=".16" height=".55" depth=".95"
+color="#762A32"></a-box>
+
+<a-box class="upholstery"
+position=".56 .78 0"
+width=".16" height=".55" depth=".95"
+color="#762A32"></a-box>
+
+<a-box position="-.43 .23 -.35"
+width=".08" height=".45" depth=".08"
+color="#594638"></a-box>
+
+<a-box position=".43 .23 -.35"
+width=".08" height=".45" depth=".08"
+color="#594638"></a-box>
+
+<a-box position="-.43 .23 .35"
+width=".08" height=".45" depth=".08"
+color="#594638"></a-box>
+
+<a-box position=".43 .23 .35"
+width=".08" height=".45" depth=".08"
+color="#594638"></a-box>
+
+</a-entity>
+
+<a-entity id="lounge" visible="false">
+
+<a-box class="upholstery"
+position="0 .43 0"
+width="1.15" height=".18" depth="1.2"
+color="#8B3038"></a-box>
+
+<a-box class="upholstery"
+position="0 .82 -.48"
+width="1.15" height=".85" depth=".16"
+rotation="-10 0 0"
+color="#8B3038"></a-box>
+
+<a-box position="-.48 .2 0"
+width=".08" height=".38" depth=".08"
+color="#594638"></a-box>
+
+<a-box position=".48 .2 0"
+width=".08" height=".38" depth=".08"
+color="#594638"></a-box>
+
+</a-entity>
+</a-entity>
+
+<!-- SIDE TABLE -->
+
+<a-entity id="table" position="1.45 0 -2.5">
+
+<a-cylinder position="0 .48 0"
+radius=".42" height=".09"
+color="#6A5140"></a-cylinder>
+
+<a-cylinder position="0 .23 0"
+radius=".055" height=".42"
+color="#594638"></a-cylinder>
+
+<a-cylinder position="0 .04 0"
+radius=".3" height=".06"
+color="#594638"></a-cylinder>
+
+<a-cylinder position="0 .57 0"
+radius=".12" height=".12"
+color="#D8C9B5"></a-cylinder>
+
+</a-entity>
+
+<!-- PLANT -->
+
+<a-entity id="plant" position="-1.8 0 -3.3">
+
+<a-cylinder position="0 .28 0"
+radius=".28" height=".55"
+color="#9A7358"></a-cylinder>
+
+<a-cylinder position="0 .59 0"
+radius=".12" height=".5"
+color="#56745A"></a-cylinder>
+
+<a-sphere position="0 .95 0"
+radius=".32" color="#55775B"></a-sphere>
+
+<a-sphere position="-.22 .78 .08"
+radius=".23" color="#6F8A68"></a-sphere>
+
+<a-sphere position=".2 .82 -.08"
+radius=".24" color="#496B50"></a-sphere>
+
+</a-entity>
+
+<a-camera id="view"
+position="0 1.6 1.2"
+look-controls="magicWindowTrackingEnabled:false"
+wasd-controls="acceleration:18"></a-camera>
+
+</a-scene>
+
+<script>
+
+const $=s=>document.querySelector(s);
+
+function chairColor(c){
+document.querySelectorAll('.upholstery').forEach(e=>{
+e.setAttribute('color',c)
+});
+}
+
+function chairMove(x){
+$('#chair').setAttribute('position',{
+x:x,y:0,z:-2.4
+});
+}
+
+function chairStyle(s){
+$('#arm').setAttribute('visible',s==='arm');
+$('#lounge').setAttribute('visible',s==='lounge');
+}
+
+function walls(c){
+['#back','#left','#right'].forEach(id=>{
+$(id).setAttribute('color',c)
+});
+}
+
+function floor(c){
+$('#floor').setAttribute('color',c);
+}
+
+function showHide(id){
+let e=$('#'+id);
+e.setAttribute('visible',!e.getAttribute('visible'));
+}
+
+function lighting(mode){
+$('#keyLight').setAttribute(
+'light','intensity',mode==='warm'?.7:1.25
+);
+
+$('#keyLight').setAttribute(
+'light','color',
+mode==='warm'?'#FFD29A':'#FFFFFF'
+);
+}
+
+function resetAll(){
+chairStyle('arm');
+chairColor('#8B3038');
+chairMove(0);
+walls('#E8E0D4');
+floor('#B99570');
+
+['rug','plant','table','window'].forEach(id=>{
+$('#'+id).setAttribute('visible',true)
+});
+
+lighting('day');
+}
+
+const scene=$('a-scene');
+const view=$('#view');
+const enter=$('#enter');
+const exit=$('#exit');
+const recenter=$('#recenter');
+const status=$('#status');
+
+scene.addEventListener('loaded',()=>{
+
+const T=AFRAME.THREE;
+const renderer=scene.renderer;
+const stereo=new T.StereoCamera();
+
+stereo.eyeSep=.064;
+stereo.aspect=.5;
+
+const original=renderer.render.bind(renderer);
+const size=new T.Vector2();
+
+let active=false;
+let saved=null;
+let raw=null;
+let reference=null;
+
+const euler=new T.Euler();
+const q=new T.Quaternion();
+const z=new T.Vector3(0,0,1);
+
+const fix=new T.Quaternion(
+-Math.sqrt(.5),0,0,Math.sqrt(.5)
+);
+
+const rad=T.MathUtils.degToRad;
+
+function orientation(e){
+
+if(e.alpha==null||e.beta==null||e.gamma==null)return;
+
+const angle=screen.orientation?.angle??window.orientation??0;
+
+euler.set(
+rad(e.beta),rad(e.alpha),-rad(e.gamma),'YXZ'
+);
+
+raw=new T.Quaternion()
+.setFromEuler(euler)
+.multiply(fix)
+.multiply(q.setFromAxisAngle(z,-rad(angle)));
+
+if(!reference){
+reference=raw.clone();
+status.textContent='Motion tracking active';
+}
+
+view.object3D.quaternion.copy(
+saved.rotation.clone().multiply(
+reference.clone().invert().multiply(raw)
+)
+);
+}
+
+// STEREOSCOPIC VR RENDERING
+
+renderer.render=function(world,camera){
+
+if(!active||camera!==scene.camera)
+return original(world,camera);
+
+camera.updateMatrixWorld(true);
+stereo.update(camera);
+renderer.getSize(size);
+
+const w=Math.floor(size.x/2);
+const h=size.y;
+
+renderer.setScissorTest(true);
+
+renderer.setViewport(0,0,w,h);
+renderer.setScissor(0,0,w,h);
+original(world,stereo.cameraL);
+
+renderer.setViewport(w,0,size.x-w,h);
+renderer.setScissor(w,0,size.x-w,h);
+original(world,stereo.cameraR);
+
+renderer.setScissorTest(false);
+renderer.setViewport(0,0,size.x,h);
+};
+
+// ENTER VR
+
+enter.onclick=async()=>{
+
+if(!window.isSecureContext){
+status.textContent='Open the public HTTPS website.';
+return;
+}
+
+if(!window.DeviceOrientationEvent){
+status.textContent='Motion sensor unavailable on this device.';
+return;
+}
+
+try{
+
+if(
+typeof DeviceOrientationEvent.requestPermission==='function'&&
+await DeviceOrientationEvent.requestPermission()!=='granted'
+){
+status.textContent='Motion permission denied.';
+return;
+}
+
+}catch(e){
+status.textContent='Could not request motion permission.';
+return;
+}
+
+saved={
+rotation:view.object3D.quaternion.clone()
+};
+
+raw=null;
+reference=null;
+
+view.setAttribute('look-controls','enabled',false);
+view.setAttribute('wasd-controls','enabled',false);
+
+active=true;
+
+$('#panel').querySelectorAll('h3,.grid').forEach(e=>{
+e.hidden=true;
+});
+
+enter.hidden=true;
+exit.hidden=false;
+recenter.hidden=false;
+
+status.textContent='VR active. Hold phone horizontally.';
+
+window.addEventListener('deviceorientation',orientation);
+};
+
+// RECENTER
+
+recenter.onclick=()=>{
+
+if(raw){
+reference=raw.clone();
+status.textContent='View recentered.';
+}else{
+status.textContent='Waiting for sensor data.';
+}
+
+};
+
+// EXIT VR
+
+exit.onclick=()=>{
+
+active=false;
+
+window.removeEventListener(
+'deviceorientation',orientation
+);
+
+if(saved){
+view.object3D.quaternion.copy(saved.rotation);
+}
+
+view.setAttribute('look-controls','enabled',true);
+view.setAttribute('wasd-controls','enabled',true);
+
+$('#panel').querySelectorAll('h3,.grid').forEach(e=>{
+e.hidden=false;
+});
+
+enter.hidden=false;
+exit.hidden=true;
+recenter.hidden=true;
+
+status.textContent='Normal view restored.';
+
+};
+
+});
+
+</script>
+</body>
+</html>
